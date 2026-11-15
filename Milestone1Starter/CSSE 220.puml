@@ -1,43 +1,76 @@
 @startuml
-title Project Milestone 1 : CSSE 220
+title RoseGuessr / Project Milestone 1 : CSSE 220
+
+class Application
 
 class StarterApp {
-  - locations : Location[]
-  - currentRound : int
-  - currentScore : int
-  + startGame() : void
-  + nextRound() : void
-  + endGame() : void
+  + start(Stage stage) : void
+  + {static} main(String[] args) : void
 }
 
-class GameRound{
-    - roundNumber : int
-    - pointsEarned : int
-    + loadLocation() : void
-    + calculateGuess() : double
+class GameRound {
+  - LOCATION_NUM : int = 30
+  - locations : ArrayList<Location>
+  - roundNumber : int
+  - pointsEarned : int
+  - locationNum : int
+  - roundEnded : boolean
+  - maxPoints : int
+  - closestGuess : int
+  - screen : Rectangle2D
+
+  + GameRound(ArrayList<Location> locations)
+  + nextLocation() : Location
+  + pickRandomLocation() : Location
+  + getPointsEarned() : int
+  + setRoundNumber(int num) : void
+  + getRoundNumber() : int
+  + getLocationNum() : int
+  + setPointsEarned(int num) : void
+  + isRoundEnded() : boolean
+  + getMaxPoints() : int
+  + setMaxPoints(int maxPoints) : void
+  + getClosestGuess() : int
+  + setClosestGuess(int closestGuess) : void
 }
 
-class PlayerGuess{
-    - getMouseX : double
-    - getMouseY : double
-    + submitGuess(x : double, y : double) : void
+class PlayerGuess {
+  - MAX_POINTS : int = 6700
+  - DISTANCE_PENALTY : double = 5
+  - correctX : double
+  - correctY : double
+  - guessX : double
+  - guessY : double
+  - mapDiagonal : double
 
+  + PlayerGuess(double correctX, double correctY, double guessX, double guessY,
+                double mapWidth, double mapHeight)
+  + pointTotal() : int
+  + distance() : int
+  - pixelDistance() : double
 }
 
+interface Scorable {
+  + pointTotal() : int
+}
 
 class Location {
-    - image : Image
-    - x : double
-    - y : double
-    +location(image : Image, x : double, y : double)
-    +getX() : double
-    +getY() : double
-    +getImage() : Image
-    +updateView() : void
+  - x : double
+  - y : double
+  - image : Image
+
+  + Location(Image image, double x, double y)
+  + getX() : double
+  + getY() : double
+  + getImage() : Image
+  + toString() : String
 }
 
-StarterApp-->"*"GameRound
-GameRound -->"*" Location
-GameRound --> PlayerGuess
+Application <|-- StarterApp
+PlayerGuess ..|> Scorable
+StarterApp ..> GameRound
+StarterApp ..> Location
+StarterApp ..> PlayerGuess
+GameRound  --> "*" Location
 
 @enduml
